@@ -104,25 +104,30 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        // Allow Vercel production domain, preview deployments, and local dev environments
+        // Explicit allowed origins (no wildcard origins with credentials enabled)
         java.util.List<String> allowedOrigins = new java.util.ArrayList<>(List.of(
             "https://poultry-management-frontend.vercel.app",
-            "https://*.vercel.app",
-            "http://localhost:[*]",
-            "http://127.0.0.1:[*]"
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+            "http://localhost:4173"
         ));
 
-        // Allow additional origins via environment variable (e.g. custom domain)
+        // Allow additional comma-separated origins via FRONTEND_URL environment variable
         String frontendUrl = System.getenv("FRONTEND_URL");
         if (frontendUrl != null && !frontendUrl.isBlank()) {
-            allowedOrigins.add(frontendUrl.trim());
+            for (String origin : frontendUrl.split(",")) {
+                String trimmed = origin.trim().replaceAll("/+$", "");
+                if (!trimmed.isEmpty() && !allowedOrigins.contains(trimmed)) {
+                    allowedOrigins.add(trimmed);
+                }
+            }
         }
 
-        config.setAllowedOriginPatterns(allowedOrigins);
+        config.setAllowedOrigins(allowedOrigins);
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
-        config.setAllowedHeaders(List.of("*"));
+        config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept", "Origin", "X-Requested-With"));
         config.setExposedHeaders(List.of("Authorization", "Content-Disposition"));
-        config.setAllowCredentials(true);
+        config.setAllowCredentials(false);
         config.setMaxAge(3600L);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

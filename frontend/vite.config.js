@@ -20,7 +20,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       "/api": {
-        target: "http://localhost:8080",
+        target: "https://poultry-hub-y4gl.onrender.com",
         changeOrigin: true,
       },
     },

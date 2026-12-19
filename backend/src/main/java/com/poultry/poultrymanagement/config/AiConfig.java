@@ -103,7 +103,7 @@ public class AiConfig {
             log.info("🤖 AI Chatbot Engine: Configured OpenAI (Model: {}, Endpoint: {})", effectiveModel, effectiveBaseUrl);
         }
 
-        if (effectiveApiKey.isEmpty() || "demo-api-key".equalsIgnoreCase(effectiveApiKey)) {
+        if (effectiveApiKey.isEmpty() || "demo-api-key".equalsIgnoreCase(effectiveApiKey) || effectiveApiKey.toUpperCase().startsWith("YOUR_")) {
             log.warn("⚠️ [AI ENGINE NOTICE] No live AI API key found (current key is '{}').", effectiveApiKey);
             log.warn("👉 Set 'ai.api-key=YOUR_KEY' in backend/src/main/resources/application.properties or export AI_API_KEY.");
         } else {

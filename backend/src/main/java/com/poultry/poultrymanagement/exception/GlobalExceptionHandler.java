@@ -4,11 +4,14 @@ import jakarta.persistence.EntityNotFoundException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.util.Map;
 
@@ -60,8 +63,15 @@ public class GlobalExceptionHandler {
         ));
     }
 
-    @ExceptionHandler(InsufficientFeedStockException.class)
-    public ResponseEntity<Map<String, Object>> handleInsufficientFeedStock(InsufficientFeedStockException ex) {
+    @ExceptionHandler({
+            InsufficientFeedStockException.class,
+            BatchCompletedException.class,
+            BatchNotEligibleForClosingReportException.class,
+            BatchEndingRemainingBirdsException.class,
+            InvalidSaleException.class,
+            InvalidMortalityException.class
+    })
+    public ResponseEntity<Map<String, Object>> handleDomainConflict(RuntimeException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
                 "status", 409,
                 "error", "Conflict",
@@ -69,48 +79,16 @@ public class GlobalExceptionHandler {
         ));
     }
 
-    @ExceptionHandler(BatchCompletedException.class)
-    public ResponseEntity<Map<String, Object>> handleBatchCompleted(BatchCompletedException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
-                "status", 409,
-                "error", "Conflict",
-                "message", ex.getMessage()
-        ));
-    }
-
-    @ExceptionHandler(BatchNotEligibleForClosingReportException.class)
-    public ResponseEntity<Map<String, Object>> handleBatchNotEligible(BatchNotEligibleForClosingReportException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
-                "status", 409,
-                "error", "Conflict",
-                "message", ex.getMessage()
-        ));
-    }
-
-    @ExceptionHandler(BatchEndingRemainingBirdsException.class)
-    public ResponseEntity<Map<String, Object>> handleBatchEndingRemainingBirds(BatchEndingRemainingBirdsException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
-                "status", 409,
-                "error", "Conflict",
-                "message", ex.getMessage()
-        ));
-    }
-
-    @ExceptionHandler(InvalidSaleException.class)
-    public ResponseEntity<Map<String, Object>> handleInvalidSale(InvalidSaleException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
-                "status", 409,
-                "error", "Conflict",
-                "message", ex.getMessage()
-        ));
-    }
-
-    @ExceptionHandler(InvalidMortalityException.class)
-    public ResponseEntity<Map<String, Object>> handleInvalidMortality(InvalidMortalityException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
-                "status", 409,
-                "error", "Conflict",
-                "message", ex.getMessage()
+    @ExceptionHandler({
+            HttpMessageNotReadableException.class,
+            MethodArgumentTypeMismatchException.class,
+            MissingServletRequestParameterException.class
+    })
+    public ResponseEntity<Map<String, Object>> handleBadRequestFormat(Exception ex) {
+        return ResponseEntity.badRequest().body(Map.of(
+                "status", 400,
+                "error", "Bad Request",
+                "message", "Malformed request payload or invalid parameter format."
         ));
     }
 

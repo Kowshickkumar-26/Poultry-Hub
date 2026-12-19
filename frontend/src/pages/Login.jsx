@@ -44,7 +44,7 @@ export default function LoginPage() {
     } catch (err) {
       if (isAxiosError(err)) {
         if (!err.response) {
-          setServerError("Unable to connect to the backend server. Please verify the server is running on port 8080.");
+          setServerError("Unable to connect to the backend server. Please verify the backend service is running and reachable.");
         } else if (err.response.status === 401) {
           setServerError(err.response.data?.message || "Invalid email or password.");
         } else {

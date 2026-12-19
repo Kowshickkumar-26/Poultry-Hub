@@ -104,12 +104,13 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        // Explicit allowed origins (no wildcard origins with credentials enabled)
-        java.util.List<String> allowedOrigins = new java.util.ArrayList<>(List.of(
+        // Allow Vercel production/preview deployments and local dev ports.
+        // allowCredentials is false because authentication uses the Authorization Bearer header (no cookies).
+        java.util.List<String> allowedOriginPatterns = new java.util.ArrayList<>(List.of(
             "https://poultry-management-frontend.vercel.app",
-            "http://localhost:5173",
-            "http://127.0.0.1:5173",
-            "http://localhost:4173"
+            "https://*.vercel.app",
+            "http://localhost:*",
+            "http://127.0.0.1:*"
         ));
 
         // Allow additional comma-separated origins via FRONTEND_URL environment variable
@@ -117,13 +118,13 @@ public class SecurityConfig {
         if (frontendUrl != null && !frontendUrl.isBlank()) {
             for (String origin : frontendUrl.split(",")) {
                 String trimmed = origin.trim().replaceAll("/+$", "");
-                if (!trimmed.isEmpty() && !allowedOrigins.contains(trimmed)) {
-                    allowedOrigins.add(trimmed);
+                if (!trimmed.isEmpty() && !allowedOriginPatterns.contains(trimmed)) {
+                    allowedOriginPatterns.add(trimmed);
                 }
             }
         }
 
-        config.setAllowedOrigins(allowedOrigins);
+        config.setAllowedOriginPatterns(allowedOriginPatterns);
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept", "Origin", "X-Requested-With"));
         config.setExposedHeaders(List.of("Authorization", "Content-Disposition"));

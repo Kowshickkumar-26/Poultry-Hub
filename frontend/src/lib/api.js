@@ -1,11 +1,5 @@
 import axios from "axios";
-
-// Central place for the backend base URL. Strip any trailing slash if present.
-// In production builds, VITE_API_BASE_URL must come from environment variables (never hardcoded to localhost).
-const rawBaseUrl =
-  import.meta.env.VITE_API_BASE_URL ||
-  (import.meta.env.DEV ? "http://localhost:8080" : "");
-export const API_BASE_URL = rawBaseUrl.replace(/\/+$/, "");
+import API_BASE_URL from "@/config/api";
 
 export const api = axios.create({
   baseURL: API_BASE_URL,

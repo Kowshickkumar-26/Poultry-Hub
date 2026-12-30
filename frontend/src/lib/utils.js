@@ -10,6 +10,10 @@ export function cn(...inputs) {
  */
 export function getErrorMessage(err, fallback = "An unexpected error occurred.") {
   if (err && typeof err === "object" && "response" in err) {
+    const status = err.response?.status;
+    if (status === 502 || status === 503 || status === 504) {
+      return "The backend service is temporarily unavailable or waking up. Please try again in a few moments.";
+    }
     const apiMessage = err.response?.data?.message;
     if (typeof apiMessage === "string" && apiMessage.trim()) {
       return apiMessage;

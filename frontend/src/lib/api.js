@@ -3,7 +3,7 @@ import { OPERATIONS_SERVICE_URL, resolveServiceBaseUrl } from "@/config/api";
 
 export const api = axios.create({
   baseURL: OPERATIONS_SERVICE_URL,
-  timeout: 30000,
+  timeout: 60000,
   headers: {
     "Content-Type": "application/json",
   },
@@ -13,9 +13,14 @@ export const api = axios.create({
 api.interceptors.request.use((config) => {
   config.baseURL = resolveServiceBaseUrl(config.url || "");
 
-  const token = localStorage.getItem("token");
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+  const rawToken = localStorage.getItem("token");
+  const token = rawToken ? rawToken.trim() : "";
+  if (token && token !== "null" && token !== "undefined") {
+    if (typeof config.headers?.set === "function") {
+      config.headers.set("Authorization", `Bearer ${token}`);
+    } else {
+      config.headers = { ...config.headers, Authorization: `Bearer ${token}` };
+    }
   }
 
   return config;

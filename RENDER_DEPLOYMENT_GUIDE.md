@@ -36,7 +36,7 @@ All three Dockerfiles:
 - Build with `mvn -s settings.xml -B -DskipTests package` (no Maven Wrapper download required)
 - Use `eclipse-temurin:21-jre-jammy` for a minimal runtime image
 - Run as a dedicated non-root user (`spring:spring`)
-- Configure container-aware JVM memory and interface binding (`ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=70.0 -Dserver.address=0.0.0.0"`) for Render's 512 MB free-tier instances
+- Configure container-aware JVM memory and interface binding (`ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=55.0 -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Dserver.address=0.0.0.0"`) for Render's 512 MB free-tier instances
 - Bind dynamically to Render's `PORT` environment variable (`server.port=${PORT:8081|8082|8083}`)
 
 ---

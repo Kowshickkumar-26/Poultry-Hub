@@ -23,7 +23,8 @@ public class JwtService {
 
     @PostConstruct
     void init() {
-        SecretKey key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        String normalizedSecret = secret != null ? secret.trim() : "";
+        SecretKey key = Keys.hmacShaKeyFor(normalizedSecret.getBytes(StandardCharsets.UTF_8));
         this.cachedParser = Jwts.parser()
                 .verifyWith(key)
                 .build();

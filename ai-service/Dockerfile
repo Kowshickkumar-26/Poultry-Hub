@@ -57,7 +57,7 @@ RUN chown spring:spring /app/app.jar
 
 USER spring:spring
 
-ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=70.0 -Dserver.address=0.0.0.0"
+ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=55.0 -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Dserver.address=0.0.0.0"
 
 EXPOSE 8083
 

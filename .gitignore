@@ -1,0 +1,33 @@
+# Node
+node_modules/
+npm-debug.log*
+dist/
+build/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Java / Spring Boot
+target/
+*.class
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# SQL seed/scratch files
+sample_*.sql
+scratch/
+
+# Database backups — never commit to public repo
+database-backup/

@@ -31,7 +31,9 @@ Each service has its own multi-stage Java 21 Dockerfile and `.dockerignore`:
 - [`ai-service/Dockerfile`](ai-service/Dockerfile) → builds `target/ai-service-1.0.0.jar`
 
 All three Dockerfiles:
-- Use `maven:3.9-eclipse-temurin-21-jammy` to build with `mvn -B -DskipTests package` (no Maven Wrapper download required)
+- Use `maven:3.9-eclipse-temurin-21-jammy` with `settings.xml` (Google Maven Central mirror: `https://maven-central.storage-download.googleapis.com/maven2/`) to avoid Maven Central HTTP 429 rate-limiting on Render
+- Pre-fetch dependencies (`dependency:resolve`) before copying `src/` for layer caching, and retry only transient network/HTTP errors (429/502/503/504/connection timeouts) with exponential backoff (10s, 20s)
+- Build with `mvn -s settings.xml -B -DskipTests package` (no Maven Wrapper download required)
 - Use `eclipse-temurin:21-jre-jammy` for a minimal runtime image
 - Run as a dedicated non-root user (`spring:spring`)
 - Configure container-aware JVM memory and interface binding (`ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=70.0 -Dserver.address=0.0.0.0"`) for Render's 512 MB free-tier instances

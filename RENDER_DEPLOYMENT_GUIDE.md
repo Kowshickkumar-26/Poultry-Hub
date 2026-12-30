@@ -31,11 +31,10 @@ Each service has its own multi-stage Java 21 Dockerfile and `.dockerignore`:
 - [`ai-service/Dockerfile`](ai-service/Dockerfile) → builds `target/ai-service-1.0.0.jar`
 
 All three Dockerfiles:
-- Use `eclipse-temurin:21-jdk-jammy` to build with `./mvnw -B -DskipTests package`
-- Normalize `mvnw` line endings (`sed -i 's/\r$//' mvnw`) so Linux builds succeed even after Windows checkouts
+- Use `maven:3.9-eclipse-temurin-21-jammy` to build with `mvn -B -DskipTests package` (no Maven Wrapper download required)
 - Use `eclipse-temurin:21-jre-jammy` for a minimal runtime image
 - Run as a dedicated non-root user (`spring:spring`)
-- Configure container-aware JVM memory (`ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=70.0"`) for Render's 512 MB free-tier instances
+- Configure container-aware JVM memory and interface binding (`ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=70.0 -Dserver.address=0.0.0.0"`) for Render's 512 MB free-tier instances
 - Bind dynamically to Render's `PORT` environment variable (`server.port=${PORT:8081|8082|8083}`)
 
 ---
@@ -194,4 +193,4 @@ User-facing requests are authorized statelessly with shared HS256 JWTs signed by
 - **AI service returns `503` from Gemini**
   - Temporary model capacity issue. Switch `AI_MODEL=gemini-3.5-flash-lite` in Render environment variables.
 - **Out-of-Memory (`OOMKilled` / exit code 137)**
-  - Keep `EMBEDDING_API_KEY` unset (uses zero-memory lexical fallback) and keep `JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=70.0"` (or lower to `60.0` if needed).
+  - Keep `EMBEDDING_API_KEY` unset (uses zero-memory lexical fallback) and keep `JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=70.0 -Dserver.address=0.0.0.0"` (or lower `-XX:MaxRAMPercentage` to `60.0` if needed).

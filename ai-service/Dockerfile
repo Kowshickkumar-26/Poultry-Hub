@@ -1,13 +1,10 @@
 # ---- Build Stage ----
-FROM eclipse-temurin:21-jdk-jammy AS builder
+FROM maven:3.9-eclipse-temurin-21-jammy AS builder
 WORKDIR /build
 
-COPY mvnw pom.xml ./
-COPY .mvn .mvn
-RUN sed -i 's/\r$//' mvnw && chmod +x mvnw
-
+COPY pom.xml ./
 COPY src src
-RUN ./mvnw -B -DskipTests package
+RUN mvn -B -DskipTests package
 
 # ---- Runtime Stage ----
 FROM eclipse-temurin:21-jre-jammy AS runtime
@@ -20,7 +17,7 @@ RUN chown spring:spring /app/app.jar
 
 USER spring:spring
 
-ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=70.0"
+ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=70.0 -Dserver.address=0.0.0.0"
 
 EXPOSE 8083
 
